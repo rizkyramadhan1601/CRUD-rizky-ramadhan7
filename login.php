@@ -1,5 +1,5 @@
 <?php
-    session_start();
+session_start();
 
 include 'config/app.php';
 
@@ -8,28 +8,43 @@ if (isset($_POST['login'])) {
   $username = mysqli_real_escape_string($db, $_POST['username']);
   $password = mysqli_real_escape_string($db, $_POST['password']);
 
-  //check username
-  $result = mysqli_query($db, "SELECT * FROM akun WHERE username = '$username'");
+  // Cek apakah token reCAPTCHA dikirim
+  if (empty($_POST['g-recaptcha-response'])) {
+    $errorRecaptcha = true;
+  } else {
+    // Verifikasi token ke Google
+    $secret_key = "6LcP24UrAAAAAMUcXj9CTPl47pUqF_xLE9Gymp4T";
+    $verify = file_get_contents('https://www.google.com/recaptcha/api/siteverify?secret=' . $secret_key . '&response=' . $_POST['g-recaptcha-response']);
+    $response = json_decode($verify);
 
-  //jika ada username
-  if(mysqli_num_rows($result) == 1){
-    //check passwordnya
-    $hasil = mysqli_fetch_assoc($result);
-
-    if(password_verify($password, $hasil['password'])){
-      //set session
-      $_SESSION['login'] = true;
-      $_SESSION['id_akun'] = $hasil['id_akun'];
-      $_SESSION['nama'] = $hasil['nama'];
-      $_SESSION['username'] = $hasil['username'];
-      $_SESSION['email'] = $hasil['email'];
-      $_SESSION['level'] = $hasil['level'];
-      //redirect ke halaman index
-      header("Location: index.php");
-      exit;
+    if ($response->success) {
+      // Cek apakah username ditemukan
+      $result = mysqli_query($db, "SELECT * FROM akun WHERE username = '$username'");
+      if (mysqli_num_rows($result) === 1) {
+        $user = mysqli_fetch_assoc($result);
+        if (password_verify($password, $user['password'])) {
+          // Login sukses
+          $_SESSION['login'] = true;
+          $_SESSION['id_akun'] = $user['id_akun'];
+          $_SESSION['nama'] = $user['nama'];
+          $_SESSION['username'] = $user['username'];
+          $_SESSION['email'] = $user['email'];
+          $_SESSION['level'] = $user['level'];
+          header("Location: index.php");
+          exit;
+        } else {
+          // Password salah
+          $errorPassword = true;
+        }
+      } else {
+        // Username tidak ditemukan
+        $errorPassword = true;
+      }
+    } else {
+      // reCAPTCHA tidak valid
+      $errorRecaptcha = true;
     }
   }
-  $error = true;
 }
 ?>
 
@@ -72,6 +87,7 @@ if (isset($_POST['login'])) {
     
     <!-- Custom styles for this template -->
     <link href="signin.css" rel="stylesheet">
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
   </head>
   <body class="text-center">
     
@@ -80,23 +96,38 @@ if (isset($_POST['login'])) {
     <img class="mb-4" src="assets/img/main.png" alt="" width="90" height="90">
     <h1 class="h3 mb-3 fw-normal">Admin Login</h1>
     
-      <?php if(isset($error)) : ?>
-    <div class="alert alert-danger">
-      <b>Username/Password Salah</b>
-    </div>
-    <?php endif; ?>
+<?php if(isset($errorPassword)) : ?>
+  <div class="alert alert-danger"><b>Username atau Password salah</b></div>
+<?php endif; ?>
+
+<?php if(isset($errorRecaptcha)) : ?>
+  <div class="alert alert-danger"><b>Recaptcha Tidak Valid</b></div>
+<?php endif; ?>
+
 
     <div class="form-floating">
       <input type="text" class="form-control" id="floatingInput" placeholder="username..." name="username" required>
       <label for="floatingInput">Username</label>
     </div>
+
     <div class="form-floating">
       <input type="password" class="form-control" id="floatingPassword" placeholder="Masukkan password" name="password" required>
       <label for="floatingPassword">Password</label>
     </div>
+    <div class="mb-3">
+      <div class="g-recaptcha" data-sitekey="6LcP24UrAAAAAEchU7NcgtNJdd1qyqxAkVTH-vrV"></div>
+    </div>
+
     <button class="w-100 btn btn-lg btn-primary" type="submit" name="login">Login</button>
-    <p class="mt-5 mb-3 text-muted">&copy; 2017–2021</p>
+    <p class="mt-5 mb-3 text-muted">Developer &copy; Rizky Ramadhan <?= date('Y') ?></p>
   </form>
 </main>
-  </body>
+
+<!-- jQuery -->
+<script src="assets-template/plugins/jquery/jquery.min.js"></script>
+<!-- Bootstrap 4 -->
+<script src="assets-template/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+<!-- AdminLTE App -->
+<script src="assets-template/dist/js/adminlte.min.js"></script>
+</body>
 </html>

@@ -66,11 +66,34 @@
   });
 </script>
 
+<script>
+  $(document).ready(function() {
+    $('#serverside').DataTable({
+      processing: true,
+      serverside: true,
+      ajax: {
+        "url": "mahasiswa-serverside.php?action=table_data',
+        "dataType": "json",
+        "type": "POST"
+      },
+      columns:[
+        {"data": "no"},
+        {"data": "nama"},
+        {"data": "prodi"},
+        {"data": "jk"},
+        {"data": "telepon"},
+        {"data": "email"},
+        {"data": "aksi"},
+      ]
+    });
+  });
+</script>
+
 <!-- Bootstrap 5 CSS -->
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 
 <!-- Bootstrap 5 Bundle JS (sudah termasuk Popper.js) -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-
+<script defer src="https://use.fontawesome.com/releases/v5.15.4/js/all.js" integrity="sha384-0AkIPrnstxu"></script>
 </body>
 </html>

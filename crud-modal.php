@@ -45,6 +45,49 @@
                 </script>";
         }
     }
+          // ========================
+      // 2. Ambil Jumlah Data Tabel (Barang, Mahasiswa, Pegawai, Akun)
+      // ========================
+
+      $host = "localhost";
+      $user = "root";
+      $pass = "";
+      $db   = "crud-php";
+
+      $conn = new mysqli($host, $user, $pass, $db);
+      if ($conn->connect_error) {
+        die("Koneksi gagal: " . $conn->connect_error);
+      }
+
+      // fungsi aman ambil jumlah data
+      function jumlahData($conn, $tabel) {
+        $result = $conn->query("SELECT COUNT(*) AS total FROM $tabel");
+        if ($result && $row = $result->fetch_assoc()) {
+          return $row['total'];
+        } else {
+          return 0;
+        }
+      }
+      // ambil jumlah dari tiap tabel
+      $jumlah_barang    = jumlahData($conn, 'barang');
+      $jumlah_mahasiswa = jumlahData($conn, 'mahasiswa');
+      $jumlah_pegawai   = jumlahData($conn, 'pegawai');
+      $jumlah_users     = jumlahData($conn, 'akun');
+
+      // Query data akun per level
+      $levelQuery = $conn->query("SELECT level, COUNT(*) as jumlah FROM akun GROUP BY level");
+      $labelLevel = [];
+      $dataLevel = [];
+      while ($row = $levelQuery->fetch_assoc()) {
+          // Misalnya kamu pakai angka level: 1 = Admin, 2 = Petugas, 3 = User
+          switch ($row['level']) {
+              case 1: $labelLevel[] = 'Admin'; break;
+              case 2: $labelLevel[] = 'Operator Barang'; break;
+              case 3: $labelLevel[] = 'Operator Mahasiswa'; break;
+              default: $labelLevel[] = 'Tidak Diketahui'; break;
+          }
+          $dataLevel[] = $row['jumlah'];
+      }
 ?>
  
  <!-- Content Wrapper. Contains page content -->
@@ -54,7 +97,7 @@
       <div class="container-fluid">
         <div class="row mb-2">
           <div class="col-sm-6">
-            <h1 class="m-0">Dashboard Data Akun</h1>
+            <h1 class="m-0"><i class="nav-icon fas fa-user mr-2"></i>Dashboard Data Akun</h1>
           </div><!-- /.col -->
           <div class="col-sm-6">
             <ol class="breadcrumb float-sm-right">
@@ -76,14 +119,13 @@
             <!-- small box -->
             <div class="small-box bg-info">
               <div class="inner">
-                <h3>150</h3>
+                <h3><?= $jumlah_barang ?></h3>
 
-                <p>New Orders</p>
+                <p>Total Barang</p>
               </div>
               <div class="icon">
-                <i class="ion ion-bag"></i>
+                <i class="fas fa-box"></i>
               </div>
-              <a href="#" class="small-box-footer">More info <i class="fas fa-arrow-circle-right"></i></a>
             </div>
           </div>
           <!-- ./col -->
@@ -91,14 +133,13 @@
             <!-- small box -->
             <div class="small-box bg-success">
               <div class="inner">
-                <h3>53<sup style="font-size: 20px">%</sup></h3>
+                <h3><?= $jumlah_pegawai ?></h3>
 
-                <p>Bounce Rate</p>
+                <p>Total Pegawai</p>
               </div>
               <div class="icon">
-                <i class="ion ion-stats-bars"></i>
+                <i class="fas fa-user-tie"></i>
               </div>
-              <a href="#" class="small-box-footer">More info <i class="fas fa-arrow-circle-right"></i></a>
             </div>
           </div>
           <!-- ./col -->
@@ -106,14 +147,13 @@
             <!-- small box -->
             <div class="small-box bg-warning">
               <div class="inner">
-                <h3>44</h3>
+                <h3><?= $jumlah_mahasiswa ?></h3>
 
-                <p>User Registrations</p>
+                <p>Total Mahasiwa</p>
               </div>
               <div class="icon">
-                <i class="ion ion-person-add"></i>
+                <i class="fas fa-user-graduate"></i>
               </div>
-              <a href="#" class="small-box-footer">More info <i class="fas fa-arrow-circle-right"></i></a>
             </div>
           </div>
           <!-- ./col -->
@@ -121,19 +161,85 @@
             <!-- small box -->
             <div class="small-box bg-danger">
               <div class="inner">
-                <h3>65</h3>
+                <h3><?= $jumlah_users ?></h3>
 
-                <p>Unique Visitors</p>
+                <p>User Yang Terdaftar</p>
               </div>
               <div class="icon">
-                <i class="ion ion-pie-graph"></i>
+                <i class="fas fa-user"></i>
               </div>
-              <a href="#" class="small-box-footer">More info <i class="fas fa-arrow-circle-right"></i></a>
             </div>
           </div>
           <!-- ./col -->
         </div>
         <!-- /.row -->
+         <!-- grafik -->
+        <section class="content">
+              <div class="container-fluid">
+                <div class="row">
+                  <div class="col-12">
+                    <div class="card">
+                      <div class="card-header">
+                      <h3 class="card-title"><i class="fas fa-chart-line mr-3"></i>Grafik Rata Rata Harga Barang</h3>
+                      </div>
+                      <!-- /.card-header -->
+                          <canvas id="chartLevel" width="450" height="150"></canvas>
+                      <script>
+                        const ctxLevel = document.getElementById('chartLevel').getContext('2d');
+                        const chartLevel = new Chart(ctxLevel, {
+                          type: 'bar',
+                          data: {
+                            labels: <?= json_encode($labelLevel); ?>,
+                            datasets: [{
+                              label: 'Jumlah Akun',
+                              data: <?= json_encode($dataLevel); ?>,
+                              backgroundColor: [
+                                'rgba(255, 99, 132, 0.7)',  // Tosca
+                                'rgba(54, 162, 235, 0.7)',  // Orange
+                                'rgba(255, 206, 86, 0.7)' 
+                              ],
+                              borderColor: [
+                                'rgba(255, 99, 131, 1)',
+                                'rgba(54, 162, 235, 1)',
+                                'rgba(255, 206, 86, 1)'
+                              ],
+                              borderWidth: 1,
+                              maxBarThickness: 60,
+                              borderRadius: 10
+                            }]
+                          },
+                          options: {
+                            responsive: true,
+                            plugins: {
+                              legend: { display: false },
+                              title: {
+                                display: true,
+                                text: 'Jumlah Akun per Level'
+                              }
+                            },
+                            scales: {
+                              y: {
+                                beginAtZero: true,
+                                ticks: {
+                                  precision: 0  // supaya tidak koma
+                                }
+                              }
+                            }
+                          }
+                        });
+                      </script>
+                      <!-- grafik -->
+                      <!-- /.card-body -->
+                    </div>
+                    <!-- /.card -->
+                  </div>
+                  <!-- /.col -->
+                </div>
+                <!-- /.row -->
+              </div>
+              <!-- /.container-fluid -->
+            </section>
+        <!-- grafik -->
          <!-- Main content -->
         <section class="content">
           <div class="container-fluid">
@@ -146,9 +252,9 @@
                   <!-- /.card-header -->
                   <div class="card-body">
                         <?php if ($_SESSION['level'] == 1) : ?>
-                        <button type="button" class="btn btn-primary bm-2 mb-3" data-bs-toggle="modal" data-bs-target="#modalTambah">Tambah</button>
                         <?php endif; ?>
                             <table class="table table-bordered table-striped" id="example2"> 
+                               <button type="button" class="btn btn-primary bm-2 mb-3" data-bs-toggle="modal" data-bs-target="#modalTambah">Tambah</button>
                                 <thead>
                                 <tr>
                                     <th class="text-center">No</th>
