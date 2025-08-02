@@ -10,8 +10,13 @@
       }
     $title = 'Daftar Akun';
 
-    include 'layout/header.php';
+include 'layout/header.php'; // pastikan ini sudah include app.php dan database.php
 
+// Gunakan koneksi dari database.php
+$conn = $db;
+      if ($conn->connect_error) {
+        die("Koneksi gagal: " . $conn->connect_error);
+      }
     $data_akun = select("SELECT * FROM akun");
 
     $id_akun = $_SESSION['id_akun'];
@@ -54,10 +59,7 @@
       $pass = "";
       $db   = "crud-php";
 
-      $conn = new mysqli($host, $user, $pass, $db);
-      if ($conn->connect_error) {
-        die("Koneksi gagal: " . $conn->connect_error);
-      }
+
 
       // fungsi aman ambil jumlah data
       function jumlahData($conn, $tabel) {
@@ -253,8 +255,10 @@
                   <div class="card-body">
                         <?php if ($_SESSION['level'] == 1) : ?>
                         <?php endif; ?>
+                        <button type="button" class="btn btn-primary bm-2 mb-3" data-bs-toggle="modal" data-bs-target="#modalTambah">Tambah</button>
+                        <div class="table-responsive">
                             <table class="table table-bordered table-striped" id="example2"> 
-                               <button type="button" class="btn btn-primary bm-2 mb-3" data-bs-toggle="modal" data-bs-target="#modalTambah">Tambah</button>
+                               
                                 <thead>
                                 <tr>
                                     <th class="text-center">No</th>
@@ -298,6 +302,7 @@
                                     <?php endif; ?>
                                 </tbody>
                             </table>
+                          </div>
                         </div>
 
 

@@ -16,13 +16,13 @@ if(isset($_POST['ubah'])) {
     if(update_mahasiswa($_POST) > 0 ) {
         echo "<script>
         alert('Data Mahasiswa Berhasil Diubah');
-        document.location.href = 'Mahasiswa.php';
+        document.location.href ='mahasiswa.php';
         </script>";
     
 } else {
     echo "<script>
         alert('Data Mahasiswa Gagal Diubah');
-        document.location.href = 'Mahasiswa.php';
+        document.location.href ='mahasiswa.php';
         </script>";
 }
 }
@@ -54,7 +54,7 @@ $mahasiswa = select("SELECT * FROM mahasiswa WHERE id_mahasiswa = $id_mahasiswa"
                     <?php $prodi = $mahasiswa['prodi']; ?>
                     <option value="Teknik Informatika" <?= $prodi == 'Teknik Informatika' ? 'selected' : null?>>Teknik Informatika</option>
                     <option value="Teknik Mesin"><?= $prodi == 'Teknik Mesin' ? 'selected' : null?>Teknik Mesin</option>
-                    <option value="Teknik Listrik"><?= $prodi == 'Teknik Mesin' ? 'selected' : null?>Teknik Listrik</option>
+                    <option value="Teknik Listrik"><?= $prodi == 'Teknik Listik' ? 'selected' : null?>Teknik Listrik</option>
                 </select>
             </div>
         </div>

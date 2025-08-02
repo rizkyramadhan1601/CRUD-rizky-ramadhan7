@@ -9,7 +9,13 @@
         exit;
       }
 $title = 'Kirim Email';
-include 'layout/header.php'; 
+include 'layout/header.php'; // pastikan ini sudah include app.php dan database.php
+
+// Gunakan koneksi dari database.php
+$conn = $db;
+      if ($conn->connect_error) {
+        die("Koneksi gagal: " . $conn->connect_error);
+      }
 
 
 // if(isset($_POST['kirim'])) {

@@ -16,13 +16,13 @@ if(isset($_POST['tambah'])) {
     if(create_mahasiswa($_POST) > 0 ) {
         echo "<script>
         alert('Data Mahasiswa Berhasil Ditambahkan');
-        document.location.href = 'Mahasiswa.php';
+        document.location.href ='mahasiswa.php';
         </script>";
     
 } else {
     echo "<script>
         alert('Data Mahasiswa Gagal Ditambahkan');
-        document.location.href = 'Mahasiswa.php';
+        document.location.href = 'mahasiswa.php';
         </script>";
 }
 }

@@ -12,28 +12,26 @@
     if ($_SESSION["level"] != 1 and $_SESSION["level"] != 3) {
         echo "<script>
             alert('Anda tidak memiliki hak akses');
-            document.location.href = 'crud-modal.php';
+            document.location.href = 'mahasiswa.php';
             </script>";
         exit;
     }
 $title = 'Daftar Mahasiswa';
 
-include 'layout/header.php';
+include 'layout/header.php'; // pastikan ini sudah include app.php dan database.php
+
+// Gunakan koneksi dari database.php
+$conn = $db;
+      if ($conn->connect_error) {
+        die("Koneksi gagal: " . $conn->connect_error);
+      }
+
 
 $data_mahasiswa = select("SELECT * FROM mahasiswa ORDER BY id_mahasiswa DESC");
       // ========================
       // 2. Ambil Jumlah Data Tabel (Barang, Mahasiswa, Pegawai, Akun)
       // ========================
 
-      $host = "localhost";
-      $user = "root";
-      $pass = "";
-      $db   = "crud-php";
-
-      $conn = new mysqli($host, $user, $pass, $db);
-      if ($conn->connect_error) {
-        die("Koneksi gagal: " . $conn->connect_error);
-      }
 
       // fungsi aman ambil jumlah data
       function jumlahData($conn, $tabel) {
@@ -161,21 +159,37 @@ $data_mahasiswa = select("SELECT * FROM mahasiswa ORDER BY id_mahasiswa DESC");
                       <div class="card-header">
                       <h3 class="card-title"><i class="fas fa-chart-line  mr-3"></i>Grafik Data Mahasiswa</h3>
                       </div>
+
+                      <style>
+                        .chart-container {
+                          position: relative;
+                          width: 100%;
+                          height: auto;
+                        }
+
+                        .chart-container canvas {
+                          width: 100% !important;
+                          height: auto !important;
+                        }
+                      </style>
                       <!-- /.card-header -->
                        <div class="container">
-                          <!-- Grafik per Prodi -->
-                          <div class="chart-box">
-                            <h3 class="name-grafik-mahasiswa">Jumlah Mahasiswa per Prodi</h3>
-                            <canvas id="grafikProdi"></canvas>
-                          </div>
+                            <!-- Grafik per Prodi -->
+                            <div class="chart-box">
+                              <h3 class="name-grafik-mahasiswa text-center">Jumlah Mahasiswa per Prodi</h3>
+                              <div class="chart-container">
+                                <canvas id="grafikProdi"></canvas>
+                              </div>
+                            </div>
 
-                          <!-- Grafik per Jenis Kelamin -->
-                          <div class="chart-box">
-                            <h3 class="name-grafik-mahasiswa">Jumlah Mahasiswa per Jenis Kelamin</h3>
-                            <canvas id="grafikJK"></canvas>
+                            <!-- Grafik per Jenis Kelamin -->
+                            <div class="chart-box mt-4">
+                              <h3 class="name-grafik-mahasiswa text-center">Jumlah Mahasiswa per Jenis Kelamin</h3>
+                              <div class="chart-container">
+                                <canvas id="grafikJK"></canvas>
+                              </div>
+                            </div>
                           </div>
-                        </div>
-
                         <script>
                           // Data Prodi
                           const labelProdi = <?= json_encode($labelProdi); ?>;
@@ -268,6 +282,7 @@ $data_mahasiswa = select("SELECT * FROM mahasiswa ORDER BY id_mahasiswa DESC");
                     <a href="tambah-mahasiswa.php" class="btn btn-primary mb-3"><i class="fas fa-plus-circle me-2 pr-2"></i>Tambah</a>
                     <a href="download-excel-mahasiswa.php" class="btn btn-success mb-3"><i class="fas fa-file-excel pr-2"></i> Download Excel</a>
                     <a href="download-pdf-mahasiswa.php" class="btn btn-danger mb-3"><i class="fas fa-file-pdf pr-2"></i> Download Pdf</a>
+                    <div class="table-responsive">
                         <table class="table table-bordered table-striped" id="serverside"> 
                             <thead>
                             <tr class="text-center">
@@ -299,6 +314,7 @@ $data_mahasiswa = select("SELECT * FROM mahasiswa ORDER BY id_mahasiswa DESC");
                                 <?php endforeach; ?>
                             </tbody>
                         </table>
+                      </div>
                   </div>
                   <!-- /.card-body -->
                 </div>

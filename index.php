@@ -1,97 +1,83 @@
-<?php 
-    session_start();
-    //membatasi halaman sebelum login
-    if (!isset($_SESSION['login'])) {
-      echo "<script>
-            alert('Login dulu!');
-            document.location.href = 'login.php';
-            </script>";
-        exit;
-      }
-      // ========================
-      // 2. Ambil Jumlah Data Tabel (Barang, Mahasiswa, Pegawai, Akun)
-      // ========================
+<?php
+ini_set('display_errors', 1);
+error_reporting(E_ALL);
 
-      $host = "localhost";
-      $user = "root";
-      $pass = "";
-      $db   = "crud-php";
+session_start();
 
-      $conn = new mysqli($host, $user, $pass, $db);
+// Batasi akses sebelum login
+if (!isset($_SESSION['login'])) {
+    echo "<script>
+        alert('Login dulu!');
+        document.location.href = 'login.php';
+    </script>";
+    exit;
+}
+
+// Batasi akses berdasarkan level user
+if ($_SESSION["level"] != 1 && $_SESSION["level"] != 2) {
+    echo "<script>
+        alert('Anda tidak memiliki hak akses');
+        document.location.href = 'mahasiswa.php';
+    </script>";
+    exit;
+}
+
+$title = 'Daftar Barang';
+
+include 'layout/header.php'; // pastikan ini sudah include app.php dan database.php
+
+// Gunakan koneksi dari database.php
+$conn = $db;
       if ($conn->connect_error) {
         die("Koneksi gagal: " . $conn->connect_error);
       }
 
-      // fungsi aman ambil jumlah data
-      function jumlahData($conn, $tabel) {
-          $result = $conn->query("SELECT COUNT(*) AS total FROM $tabel");
-          if ($result && $row = $result->fetch_assoc()) {
-              return $row['total'];
-          } else {
-              return 0;
-          }
-      }
-
-      // ambil data
-      $jumlah_barang    = jumlahData($conn, 'barang');
-      $jumlah_mahasiswa = jumlahData($conn, 'mahasiswa');
-      $jumlah_pegawai   = jumlahData($conn, 'pegawai');
-      $jumlah_users     = jumlahData($conn, 'akun');
-
-      $data = ['label' => [], 'jumlah_barang' => [], 'rata_harga' => []];
-
-      $sql = "SELECT nama, SUM(jumlah) AS jumlah_barang, AVG(harga) AS rata_harga
-              FROM barang
-              GROUP BY nama";
-
-      $result = $conn->query($sql);
-
-      while ($row = $result->fetch_assoc()) {
-          $data['label'][] = $row['nama'];
-          $data['jumlah_barang'][] = (int)$row['jumlah_barang'];
-          $data['rata_harga'][] = (int)$row['rata_harga'];
-      }
-
-      // ========================
-      // 3. Batasi akses berdasarkan level user
-      // ========================
-      if ($_SESSION["level"] != 1 && $_SESSION["level"] != 2) {
-        echo "<script>
-                alert('Anda tidak memiliki hak akses');
-                document.location.href = 'crud-modal.php';
-              </script>";
-        exit;
-      }
-
-    //membatasi halaman sebelum login user
-    if ($_SESSION["level"] != 1 and $_SESSION["level"] != 2) {
-      echo "<script>
-            alert('Anda tidak memiliki hak akses');
-            document.location.href = 'crud-modal.php';
-            </script>";
-        exit;
-      }
-    $title = 'Daftar Barang';
-
-    include 'layout/header.php'; 
-
-    if (isset($_POST['filter'])) {
-      $tgl_awal = strip_tags($_POST['tgl_awal'] . " 00:00:00");
-      $tgl_akhir = strip_tags($_POST['tgl_akhir'] . " 23:59:59");
-
-    // query filter data
-      $data_barang = select("SELECT * FROM barang WHERE tanggal BETWEEN '$tgl_awal' AND '$tgl_akhir' ORDER BY id_barang DESC");
-        // query tampil seluruh data
-    }else{
-      //query tampil data dengan pagination
-      $jumlahDataPerhalaman = 10;
-      $jumlahData = count(select("SELECT * FROM barang"));
-      $jumlahHalaman = ceil($jumlahData / $jumlahDataPerhalaman);
-      $halamanAktif = (isset($_GET['halaman']) ? $_GET['halaman'] : 1);
-      $awalData = ($jumlahDataPerhalaman * $halamanAktif) - $jumlahDataPerhalaman;
-      $data_barang = select("SELECT * FROM barang ORDER BY id_barang DESC LIMIT $awalData, $jumlahDataPerhalaman");
+// Fungsi hitung jumlah data
+function jumlahData($conn, $tabel) {
+    $result = $conn->query("SELECT COUNT(*) AS total FROM $tabel");
+    if ($result && $row = $result->fetch_assoc()) {
+        return $row['total'];
+    } else {
+        return 0;
     }
+}
+
+// Ambil data total
+$jumlah_barang    = jumlahData($conn, 'barang');
+$jumlah_mahasiswa = jumlahData($conn, 'mahasiswa');
+$jumlah_pegawai   = jumlahData($conn, 'pegawai');
+$jumlah_users     = jumlahData($conn, 'akun');
+
+// Data untuk grafik
+$data = ['label' => [], 'jumlah_barang' => [], 'rata_harga' => []];
+$sql = "SELECT nama, SUM(jumlah) AS jumlah_barang, AVG(harga) AS rata_harga FROM barang GROUP BY nama";
+$result = $conn->query($sql);
+
+while ($row = $result->fetch_assoc()) {
+    $data['label'][] = $row['nama'];
+    $data['jumlah_barang'][] = (int)$row['jumlah_barang'];
+    $data['rata_harga'][] = (int)$row['rata_harga'];
+}
+
+// Ambil data barang (dengan atau tanpa filter)
+$jumlahDataPerhalaman = 10;
+$halamanAktif = (isset($_GET['halaman']) ? (int)$_GET['halaman'] : 1);
+
+if (isset($_POST['filter'])) {
+    $tgl_awal = strip_tags($_POST['tgl_awal'] . " 00:00:00");
+    $tgl_akhir = strip_tags($_POST['tgl_akhir'] . " 23:59:59");
+
+    $data_barang = select("SELECT * FROM barang WHERE tanggal BETWEEN '$tgl_awal' AND '$tgl_akhir' ORDER BY id_barang DESC");
     
+    // Saat filter aktif, tampilkan semua hasil filter tanpa paginasi
+    $jumlahData = count($data_barang);
+    $jumlahHalaman = 1;
+} else {
+    $jumlahData = count(select("SELECT * FROM barang"));
+    $jumlahHalaman = ceil($jumlahData / $jumlahDataPerhalaman);
+    $awalData = ($jumlahDataPerhalaman * $halamanAktif) - $jumlahDataPerhalaman;
+    $data_barang = select("SELECT * FROM barang ORDER BY id_barang DESC LIMIT $awalData, $jumlahDataPerhalaman");
+}
 ?>
  
  <!-- Content Wrapper. Contains page content -->
@@ -187,9 +173,10 @@
                       <div class="card-header">
                       <h3 class="card-title"><i class="fas fa-chart-line mr-3"></i>Grafik Rata Rata Harga Barang</h3>
                       </div>
+                      <div class="chart-container" style="position: relative; width: 100%;">
                       <!-- /.card-header -->
-                      <canvas id="grafikHarga" width="450" height="150"></canvas>
-
+                      <canvas id="grafikHarga" width="auto" height="auto"></canvas>
+                      </div>
                       <script>
                         const ctx = document.getElementById('grafikHarga').getContext('2d');
                         const grafikHarga = new Chart(ctx, {
@@ -300,6 +287,7 @@
                     <button type="button" class="btn btn-success btn-sm mb-2" data-toggle="modal" data-target="#modalFilter">
                       <i class="fas fa-search">Filter Data</i>
                     </button>
+                    <div class="table-responsive">
                     <table class="table table-bordered table-striped">
                       <thead>
                           <tr>
@@ -338,6 +326,7 @@
                           <?php endforeach; ?>
                         </tbody>
                     </table>
+                    </div>
                     <br>
                     <nav aria-label="Page navigation example">
                       <ul class="pagination">

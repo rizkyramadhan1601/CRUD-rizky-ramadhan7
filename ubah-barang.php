@@ -35,7 +35,7 @@ if(isset($_POST['ubah'])) {
 ?>
  
  <!-- Content Wrapper. Contains page content -->
-  <div class="content-wrapper">
+  <div class="content-wrapper p-5">
     <div class="container p-5">
     <h1>Ubah Data Barang</h1>
     <form action="" method="post">

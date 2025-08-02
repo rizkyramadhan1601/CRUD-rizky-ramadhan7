@@ -18,17 +18,10 @@
     }
 $title = 'Daftar Pegawai';
 
-include 'layout/header.php';
- // ========================
-      // 2. Ambil Jumlah Data Tabel (Barang, Mahasiswa, Pegawai, Akun)
-      // ========================
+include 'layout/header.php'; // pastikan ini sudah include app.php dan database.php
 
-      $host = "localhost";
-      $user = "root";
-      $pass = "";
-      $db   = "crud-php";
-
-      $conn = new mysqli($host, $user, $pass, $db);
+// Gunakan koneksi dari database.php
+$conn = $db;
       if ($conn->connect_error) {
         die("Koneksi gagal: " . $conn->connect_error);
       }
@@ -56,7 +49,21 @@ include 'layout/header.php';
       $data_jabatan['jumlah'][] = $row['jumlah'];
 }
 ?>
- 
+ <style>
+  .chart-container {
+    width: 100%;
+    max-width: 600px;   /* bisa disesuaikan */
+    height: 300px;       /* tinggi tetap agar proporsional */
+    margin: 0 auto;
+    position: relative;
+  }
+
+  @media (max-width: 576px) {
+    .chart-container {
+      height: 250px; /* lebih kecil di HP */
+    }
+  }
+</style>
  <!-- Content Wrapper. Contains page content -->
   <div class="content-wrapper">
     <!-- Content Header (Page header) -->
@@ -150,13 +157,13 @@ include 'layout/header.php';
                       <h3 class="card-title"><i class="fas fa-chart-line  mr-3"></i>Grafik Data Jabatan</h3>
                       </div>
                       <!-- /.card-header -->
-                       <div class="bungkuscanvas d-flex justify-content-center align-items-center">
-                        <canvas id="grafikJabatan" class="d-flex justify-content-center" width="500" height="500"></canvas>
-                       </div>
+                       <div class="chart-container" style="position: relative; width: 100%; max-width: 500px; height: auto; margin: auto;">
+                          <canvas id="grafikJabatan"></canvas>
+                        </div>
                       <script>
                         const ctxJabatan = document.getElementById('grafikJabatan').getContext('2d');
                         const grafikJabatan = new Chart(ctxJabatan, {
-                          type: 'doughnut',
+                          type: 'pie',
                           data: {
                             labels: <?= json_encode($data_jabatan['label']) ?>,
                             datasets: [{
@@ -175,8 +182,8 @@ include 'layout/header.php';
                             }]
                           },
                           options: {
-                            responsive: false,
-                            maintainAspectRatio: false,
+                            responsive: true,
+                            maintainAspectRatio: false  ,
                             plugins: {
                               title: {
                                 display: true,
@@ -212,7 +219,8 @@ include 'layout/header.php';
                   </div>
                   <!-- /.card-header -->
                   <div class="card-body">
-                        <table class="table table-bordered table-striped> 
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped"> 
                             <thead>
                             <tr class="text-center">
                                 <th class="text-center">No</th>
@@ -226,6 +234,7 @@ include 'layout/header.php';
                             <tbody id="live_data">
                             </tbody>
                         </table>
+                      </div>
                   </div>
                   <!-- /.card-body -->
                 </div>
